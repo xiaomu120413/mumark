@@ -23,7 +23,7 @@ export struct HomeScreen {
       if (this.state.bp === 'phone') {
         HomeCompact({ state: this.state, actions: this.actions })
         Row() {
-          this.phoneTab('文档', $r('sys.symbol.folder'), true, () => {})
+          this.phoneTab('文档', $r('sys.symbol.folder'), true, () => this.actions.showRecentDocuments())
           this.phoneTab('新建', $r('sys.symbol.plus'), false, () => this.actions.goEditor())
           this.phoneTab('设置', $r('sys.symbol.gearshape'), false, () => this.actions.goSettings())
         }

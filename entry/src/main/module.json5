@@ -84,6 +84,21 @@
                 "linkFeature": "FileOpen"
               }
             ]
+          },
+          {
+            "actions": ["ohos.want.action.sendData"],
+            "uris": [
+              { "scheme": "file", "type": "text/html" },
+              { "scheme": "file", "type": "text/markdown" },
+              { "scheme": "file", "type": "text/x-markdown" },
+              { "scheme": "file", "type": "text/plain" },
+              { "scheme": "file", "type": "general.html" },
+              { "scheme": "file", "type": "general.markdown" },
+              { "scheme": "file", "type": "general.plain-text" },
+              { "scheme": "file", "utd": "general.html", "maxFileSupported": 1 },
+              { "scheme": "file", "utd": "general.markdown", "maxFileSupported": 1 },
+              { "scheme": "file", "utd": "general.plain-text", "maxFileSupported": 1 }
+            ]
           }
         ],
         "launchType": "singleton"

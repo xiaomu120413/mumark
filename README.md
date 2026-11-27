@@ -44,7 +44,7 @@
 
 ## 环境要求
 
-- DevEco Studio 6.x（本机验证：DevEco Studio 6.6，SDK `ets` API 26 / HarmonyOS 6.6.0 Beta1）
+- DevEco Studio 26.0.0 Release（HarmonyOS SDK 26.0.0）。最低设备版本为 HarmonyOS 6.1.1（API 24）。
 - JDK：DevEco Studio 自带 jbr（`JAVA_HOME` 指向 DevEco 的 `jbr`）
 - Node.js ≥ 18（本机验证：v25.5.0）
 - 环境变量（DevEco Studio 安装后 IDE 会设置）：

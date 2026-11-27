@@ -144,9 +144,20 @@ export class HomeController {
   }
 
   openLibraryFile(): void {
-    this.refreshLibrary().then(() => {
-      this.state.pickingFile = true;
-    });
+    this.state.pickingFile = true;
+    this.refreshLibrary();
+  }
+
+  showRecentDocuments(): void {
+    this.state.pickingFile = false;
+    if (this.env.searchTimer >= 0) {
+      clearTimeout(this.env.searchTimer);
+      this.env.searchTimer = -1;
+    }
+    this.state.searchQuery = '';
+    this.state.searchResults = [];
+    this.state.searchBusy = false;
+    this.refresh();
   }
 
   async openExternalFile(): Promise<void> {

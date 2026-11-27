@@ -4,9 +4,7 @@
 
 ## A-01 目标 SDK 与最低版本
 
-- **当前确认值**：targetSdkVersion = compatibleSdkVersion = `6.1.1(24)`（HarmonyOS 6.1.1 / API 24，2026-10-21 用户确认），runtimeOS = HarmonyOS。
-- 本机构建环境 SDK：`ets` API 26（HarmonyOS 6.6.0 Beta1，`oh-uni-package.json` 26.0.0.23）。
-- 依据：当前 SDK 的 sdkApiVersionMap.json 将 API 24 映射为 `6.1.1(24)`；用户确认以原生右键菜单要求提升最低版本（ADR-006）。
+- 目标 SDK 为 `26.0.0`，最低设备版本为 `6.1.1(24)`（HarmonyOS 6.1.1 / API 24），`runtimeOS` 为 HarmonyOS。编译 SDK 由 DevEco Studio 提供，发布工具链见 ADR-006。
 - API 22、23 不再属于支持范围；历史验收记录保留当时版本事实。
 
 ## A-02 bundleName 与 vendor
@@ -33,7 +31,7 @@
 
 ## A-07 工程模型版本
 
-- modelVersion `6.0.1`（与 hvigor 6.26.1、现有工程一致），wrapper 以转发方式调用 DevEco 官方 `tools/hvigor/bin/hvigorw.js`（ADR-006 说明原因）。
+- `modelVersion` 为 `26.0.0`，wrapper 转发至 DevEco 官方 `tools/hvigor/bin/hvigorw.js`（ADR-006）。
 
 ## A-08 签名与真机调试策略（M0-02 实测，2026-08-29）
 

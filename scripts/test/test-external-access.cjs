@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const createLoader = require('./lib/ets-loader.cjs');
 const calls = [], logs = [];
+const storage = new Map();
+const pendingShares = [];
 let supported, persisted, persist, activate, openError;
 const fileShare = {
   OperationMode: { READ_MODE: 1, WRITE_MODE: 2 },
@@ -10,6 +12,11 @@ const fileShare = {
   async activatePermission(p) { calls.push(['activate', p]); return activate(p[0].operationMode); },
 };
 const load = createLoader({
+  '@kit.AbilityKit': { UIAbility: class { context = { config: { colorMode: -1 } }; } },
+  '@kit.ArkUI': {},
+  '@kit.ShareKit': { systemShare: {
+    getSharedData: () => new Promise(resolve => { pendingShares.push(resolve); }),
+  } },
   '@kit.CoreFileKit': { fileShare, fileIo: {
     OpenMode: { READ_ONLY: 1 },
     openSync(uri, mode) { calls.push(['open', uri, mode]); if (openError) throw openError; return { fd: 7 }; },
@@ -17,10 +24,11 @@ const load = createLoader({
   } },
   '@kit.PerformanceAnalysisKit': { hilog: { info: (...v) => logs.push(v), warn: (...v) => logs.push(v) } },
   '@kit.ArkTS': { util: { TextDecoder: { create: () => ({ decodeToString: () => '' }) } } },
-}, { canIUse: () => supported });
+}, { canIUse: () => supported, AppStorage: { setOrCreate: (key, value) => storage.set(key, value) } });
 const root = path.join(__dirname, '../../entry/src/main/ets');
 const { ExternalFileAccess } = load(`${root}/infrastructure/file/ExternalFileAccess`);
 const { ExternalUriFileSource } = load(`${root}/infrastructure/file/ExternalUriFileSource`);
+const { default: EntryAbility } = load(`${root}/entryability/EntryAbility`);
 const uri = 'file://docs/private-name.md';
 const source = { kind: 'external', uri, displayName: 'private-name.md' };
 function reset() {
@@ -28,6 +36,41 @@ function reset() {
   openError = undefined; calls.length = 0; logs.length = 0;
 }
 function error(code) { return Object.assign(Error(uri), { code }); }
+
+async function verifyFileIntake() {
+  const ability = new EntryAbility();
+  const viewData = 'ohos.want.action.viewData';
+  const sendData = 'ohos.want.action.sendData';
+  const queued = () => storage.get('pendingOpenUri');
+  const shared = 'file://sender/report%2Emd?grant=1#preview';
+  const html = 'file://sender/report.html';
+
+  ability.onCreate({ action: viewData, uri, type: 'general.markdown' });
+  assert.equal(queued(), uri);
+  const chooserLaunch = new EntryAbility();
+  chooserLaunch.onCreate({ action: '', uri: shared });
+  assert.equal(queued(), shared, 'the system FileOpen chooser can omit the action');
+  chooserLaunch.onNewWant({ uri });
+  assert.equal(queued(), uri, 'the chooser can omit the action on a warm launch too');
+  ability.onNewWant({ action: sendData, uri: shared });
+  assert.equal(queued(), shared, 'preserve the granted URI after checking its decoded suffix');
+
+  ability.onNewWant({ action: sendData, uri: 'https://example.com/report.md' });
+  ability.onNewWant({ action: sendData, uri: 'file://sender/report.pdf', type: 'application/pdf' });
+  assert.equal(queued(), shared);
+
+  ability.onNewWant({ action: sendData });
+  pendingShares.shift()({ getRecords: () => [{ uri: html, utd: 'general.html' }] });
+  await Promise.resolve();
+  assert.equal(queued(), html);
+
+  ability.onNewWant({ action: sendData });
+  ability.onNewWant({ action: viewData, uri });
+  pendingShares.shift()({ getRecords: () => [{ uri: html, utd: 'general.html' }] });
+  await Promise.resolve();
+  assert.equal(queued(), uri, 'an older share must not replace a newer open request');
+}
+
 (async () => {
   reset(); supported = false;
   assert.equal(await ExternalFileAccess.prepare(uri), false); assert.equal(calls.length, 0);
@@ -67,5 +110,7 @@ function error(code) { return Object.assign(Error(uri), { code }); }
   assert.equal((await adapter.write(source, 'keep original', { size: 0, contentHash: '' })).reason, 'permission');
   assert.ok(calls.filter(v => v[0] === 'open').every(v => v[1] === uri && v[2] === 1));
   assert.equal(await adapter.canPersistAccess(source), false);
+  await verifyFileIntake();
   console.log('9 external access scenarios passed (grant, restart, read-only, denial, revocation, temporary fallback, write blocking)');
+  console.log('File intake passed (cold open, warm share, Share Kit, unsupported URI, latest request)');
 })().catch(e => { console.error(e); process.exitCode = 1; });

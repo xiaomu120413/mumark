@@ -27,7 +27,7 @@
 | R-05 | 命令行无 Code Linter / 格式化工具（DevEco IDE 内置） | 确定 | 中 | IDE 执行 lint；编译严格模式兜底；M0-01 记录为已知限制 | M6-03 |
 | R-06 | GitHub Actions（hosted）无 HarmonyOS SDK，云端 CI 不可用 | 高 | 中 | 自托管 runner 预留；clean-build 脚本本地等价（ADR-008） | M0-02 前评估 |
 | R-07 | hypium 用例失败时 hvigor `test` 任务仍返回成功（断言失败仅打 ERROR 日志，无结构化结果文件） | 已发生 | 高 | clean-build 脚本 grep 日志 ERROR 行作为门禁；文档注明；后续任务评估自定义 runner/退出码 | M2 起持续 |
-| R-08 | 构建用 SDK 为 API 26 **Beta1**（HarmonyOS 6.6.0 Beta），正式发布存在工具链变更风险 | 中 | 中 | 正式发布前复核发布版 DevEco/SDK；构建产物仅用于开发验证 | M6-04 |
+| R-08 | 开发环境与发布环境使用的 SDK 可能不同 | 中 | 中 | 发布构建使用 DevEco Studio 26.0.0 Release，并复核 HAP 内的编译、目标和最低 SDK 版本 | M6-04 |
 | R-09 | app 图标为脚本生成占位（渐变+M），非正式设计 | 确定 | 低 | M6 前输出正式图标资源 | M6-03 |
 | R-10 | `uriPermissionManager` 类型为空的旧结论不代表持久授权不可用 | 已修正 | 中 | 当前 SDK 的 `fileShare` 已提供校验、保留和激活接口，已接入；仍需生产权限申请和各设备/提供方验证，失败降级临时授权与重选。见 [本轮记录](spec/state-access-2026-10.md) | 发布前复核 |
 | R-11 | 本机设备（MateBook Pro，OpenHarmony 7.0 华为定制镜像）信任库不含 OpenHarmony Profile CA，第三方调试签名安装被拒（9568329） | ✅ **已解决** | — | 1) 官方 CA 体系签名（sign-local.sh：app/profile 证书由 Application CA 签发，subject 按信任源 DN）；2) Profile CA 补入设备 `trusted_root_ca.json`（/system overlay 可写）；3) profile 含 validity；4) deliveryWithInstall=false。**真机安装成功并运行** | 已闭环（2026-08-29） |
